@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "CueCircle",
+    "slug": "cuecircle",
+    "scheme": "cuecircle",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.example.cuecircle",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "android": {
+      "package": "com.example.cuecircle"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "CueCircle uses your location to show your current place to your family when sharing is on.",
+          "locationAlwaysAndWhenInUsePermission": "CueCircle uses your location in the background to post movement cues to your family when sharing is on.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "CueCircle uses the camera only when you choose to take a selfie.",
+          "microphonePermission": false,
+          "photosPermission": "CueCircle lets you preview the selfie you take. Photos stay on your phone."
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "CueCircle uses motion while the app is open to suggest a pickup habit cue."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#255948"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      "expo-secure-store"
+    ]
+  }
+}

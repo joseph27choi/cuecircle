@@ -1,0 +1,20 @@
+{
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://cuecircle-family-server.amylch2020.chatgpt.site"
+      }
+    },
+    "production": {
+      "distribution": "store",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://cuecircle-family-server.amylch2020.chatgpt.site"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
