@@ -44,6 +44,7 @@ function deferred() {
 async function mountApp(t, options = {}) {
   const calls = { getMe: 0, foregroundPermission: 0 };
   const api = {
+    DEFAULT_SERVER_URL: 'https://example.com',
     getSession: async () => options.session === undefined ? savedSession : options.session,
     getSharingEnabledLocally: async () => false,
     getMe: async () => ({ group: savedSession.group, member: savedSession.member }),

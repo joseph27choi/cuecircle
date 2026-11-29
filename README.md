@@ -4,7 +4,7 @@ CueCircle is an Expo app for a small family group. Each phone shows its own batt
 
 ## Use the public family server
 
-Family server address: **https://cuecircle-family-server.amylch2020.chatgpt.site**
+Family server address: **https://cuecircle.choi-joseph0302.workers.dev**
 
 This HTTPS server can be reached over Wi-Fi or cellular without keeping your laptop running. Family members join with their name and a family invite code; the family API does not require an Expo, ChatGPT, or app login. The Expo Go preview still has its own distribution requirements, so use an installed build to let family members open the app without Expo accounts.
 
@@ -21,23 +21,22 @@ npx expo start --tunnel
 
 An invite code belongs to the server that created it. A family created on `localhost` or your laptop's LAN address is separate from the hosted family; create a fresh family on the public server and share its new code. Local family history is not transferred automatically.
 
-Phones keep their existing family session and server address until they sign out. To switch a phone from a local family, start the old local API, connect the phone to the original Wi-Fi so it can reach that API, and tap **Sign out of this phone**. Then enter the public server address on the welcome screen and create or join the hosted family. Changing `EXPO_PUBLIC_API_URL` does not replace a saved session.
+Existing sessions on the previous hosted address use the new address automatically after the client updates. Both addresses reach the same database, so the invite codes and device sessions still work. To switch a phone from a local family, start the old local API, connect the phone to the original Wi-Fi so it can reach that API, and tap **Sign out of this phone**. Then enter the public server address on the welcome screen and create or join the hosted family.
 
-## Host the browser app on Cloudflare Pages
+## Deploy CueCircle on Cloudflare Workers
 
-In the Cloudflare dashboard, open **Workers & Pages → Create application → Pages → Connect to Git**. Grant Cloudflare access to the CueCircle GitHub repository and select it. Use these build settings:
+In the Cloudflare dashboard, open **Workers & Pages → cuecircle → Settings → Build**. Connect the CueCircle GitHub repository and use these settings:
 
 | Setting | Value |
 | --- | --- |
-| Production branch | `main` |
-| Framework preset | None |
+| Git branch | `main` |
 | Build command | `npm run build:web` |
-| Build output directory | `dist` |
+| Deploy command | `npx wrangler deploy` |
 | Root directory | Leave blank |
 
-Select **Save and Deploy**, then share the HTTPS `pages.dev` URL. Subsequent pushes to `main` update the deployed site. The repository's `.node-version` sets Node.js 22 for the build. [Cloudflare Pages Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/)
+The Worker serves the `dist` folder and forwards `/api/` requests to the existing family API. Subsequent pushes to `main` update the site if Workers Builds is connected to GitHub. The repository's `.node-version` sets Node.js 22 for the build. [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
 
-To build locally, run `npm ci` and `npm run build:web`. `hosted-server/` is a separate repository for the hosted API. The browser build uses that existing API through its public HTTPS address.
+To deploy manually, run `npm ci`, `npm run build:web`, and `npx wrangler deploy` from this folder after signing in to the Cloudflare account that owns the `cuecircle` Worker. `hosted-server/` is a separate repository for the API and database.
 
 The browser app connects to the same family server as the installed app. Family members can use an existing invite code from that server. Location sharing starts after the user enables it and grants browser permission, and updates while the page is visible. The browser supports manual pickup cues and a local selfie preview. Automatic pickup cues and background location use the installed app. Safari lacks the battery API. Use a browser profile you control, or sign out when you finish using a shared device.
 

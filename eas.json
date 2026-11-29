@@ -4,13 +4,13 @@
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://cuecircle-family-server.amylch2020.chatgpt.site"
+        "EXPO_PUBLIC_API_URL": "https://cuecircle.choi-joseph0302.workers.dev"
       }
     },
     "production": {
       "distribution": "store",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://cuecircle-family-server.amylch2020.chatgpt.site"
+        "EXPO_PUBLIC_API_URL": "https://cuecircle.choi-joseph0302.workers.dev"
       }
     }
   },

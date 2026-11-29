@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import {
   clearSession,
   createFamily,
+  DEFAULT_SERVER_URL,
   getFeed,
   getMe,
   getMembers,
@@ -45,7 +46,6 @@ if (!isWeb) {
   });
 }
 
-const DEFAULT_SERVER_URL = process.env.EXPO_PUBLIC_API_URL || 'https://cuecircle-family-server.amylch2020.chatgpt.site';
 const EMPTY_DEVICE: CurrentDevice = {
   batteryPercent: null,
   latitude: null,

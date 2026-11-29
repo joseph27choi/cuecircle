@@ -1,5 +1,9 @@
 import { readDeviceValue, removeDeviceValue, writeDeviceValue } from './deviceStorage';
 
+const HOSTED_FAMILY_SERVER = 'https://cuecircle.choi-joseph0302.workers.dev';
+const PREVIOUS_FAMILY_SERVER = 'https://cuecircle-family-server.amylch2020.chatgpt.site';
+export const DEFAULT_SERVER_URL = process.env.EXPO_PUBLIC_API_URL || HOSTED_FAMILY_SERVER;
+
 const SESSION_KEY = 'cuecircle.session.v1';
 const SHARING_KEY = 'cuecircle.sharing.v1';
 
@@ -123,7 +127,12 @@ export async function getSession(): Promise<Session | null> {
   const value = await readDeviceValue(SESSION_KEY);
   if (!value) return null;
   try {
-    return JSON.parse(value) as Session;
+    const session = JSON.parse(value) as Session | null;
+    if (session?.serverUrl === PREVIOUS_FAMILY_SERVER) {
+      // This address routes to the same database, so the existing token still works.
+      return { ...session, serverUrl: HOSTED_FAMILY_SERVER };
+    }
+    return session;
   } catch {
     return null;
   }
