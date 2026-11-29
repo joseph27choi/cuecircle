@@ -96,6 +96,8 @@ Phone operating systems do not provide a dependable third-party event for **ever
 
 ## Data and access
 
+Location cards show the nearest named street or a nearby area. The app downloads sections of the public Protomaps archive and matches the road locally. Raw GPS coordinates are still sent to the family API for status updates and movement cues.
+
 Family membership uses an invite code and one bearer token per phone. The API checks membership on every read and write, stores token hashes, and starts location and battery sharing off. Pausing clears current shared status and stops new automatic cues; prior feed events remain in family history. Signing out clears status and revokes that phone's token while online. The hosted API uses persistent database storage. The local development API stores data in `server/data.json`; back up that file if you want to preserve local families. The current app does not offer account recovery; keep your family invite code and server address so a phone can join again.
 
 ## Checks

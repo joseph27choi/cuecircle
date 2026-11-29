@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { palette } from "./theme";
 import type { DashboardProps, FamilyMember, FeedItem } from "./types";
+import { useNearbyPlace } from "./useNearbyPlace";
 
 type Tab = "home" | "chat";
 
@@ -27,11 +28,6 @@ function batteryLabel(value: number | null | undefined) {
   return value == null || !Number.isFinite(value)
     ? "—"
     : `${Math.max(0, Math.min(100, Math.round(value)))}%`;
-}
-
-function coordinateLabel(latitude: number | null | undefined, longitude: number | null | undefined) {
-  if (latitude == null || longitude == null || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
-  return `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
 }
 
 function timeValue(value: string | number | null | undefined) {
@@ -71,7 +67,7 @@ function sectionTitle(title: string, meta?: string, onMetaPress?: () => void) {
 function MemberCard({ member, index }: { member: FamilyMember; index: number }) {
   const status = member.status;
   const sharing = !!status?.sharingEnabled;
-  const coordinates = sharing ? coordinateLabel(status?.latitude, status?.longitude) : null;
+  const place = useNearbyPlace(sharing ? status?.latitude : null, sharing ? status?.longitude : null);
   const avatarColors = ["#FFE3D7", "#DCECDD", "#E6E2F3", "#FBE9C9"];
   const avatarInk = ["#B95741", "#35705C", "#6C5E94", "#A97929"];
 
@@ -93,14 +89,7 @@ function MemberCard({ member, index }: { member: FamilyMember; index: number }) 
       <View style={styles.memberDetails}>
         <View style={styles.memberDetailItem}>
           <Text style={styles.detailLabel}>LOCATION</Text>
-          <Text style={styles.detailValue}>{sharing ? (coordinates || "Waiting for a fix") : "Not sharing"}</Text>
-          {coordinates ? (
-            <Pressable accessibilityRole="link" onPress={() => {
-              void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${status?.latitude},${status?.longitude}`).catch(() => {});
-            }}>
-              <Text style={styles.mapLink}>Open map ↗</Text>
-            </Pressable>
-          ) : null}
+          <Text style={styles.detailValue}>{sharing ? (place || "Waiting for a location") : "Not sharing"}</Text>
         </View>
         <View style={styles.detailDivider} />
         <View style={styles.memberDetailItemSmall}>
@@ -139,7 +128,6 @@ function FeedRow({ item }: { item: FeedItem }) {
         <View style={styles.eventBody}>
           <Text style={styles.eventActor}>{eventLabel(item)}</Text>
           <Text style={styles.eventText}>{item.text}</Text>
-          {item.type === "location_changed" ? <Text style={styles.eventCoordinates}>{coordinateLabel(item.latitude, item.longitude)}</Text> : null}
           <Text style={styles.eventTime}>{timeOfDay(item.createdAt)}</Text>
         </View>
       </View>
@@ -195,8 +183,8 @@ export function Dashboard({
     [feed],
   );
   const recentFeed = orderedFeed.slice(-3).reverse();
-  const coordinates = coordinateLabel(device.latitude, device.longitude);
   const sharing = tracking.enabled && (tracking.permission === "foreground" || tracking.permission === "background");
+  const place = useNearbyPlace(sharing ? device.latitude : null, sharing ? device.longitude : null);
   const isWeb = Platform.OS === "web";
   const permissionNote = tracking.permission === "background"
     ? "Background location is allowed."
@@ -310,8 +298,8 @@ export function Dashboard({
                 <View style={styles.locationMark}><Text style={styles.locationMarkText}>⌖</Text></View>
                 <View style={styles.locationTextBlock}>
                   <Text style={styles.locationLabel}>Last location</Text>
-                  <Text style={styles.locationValue}>{coordinates || "Waiting for a location"}</Text>
-                  <Text style={styles.locationUpdated}>{timeAgo(device.updatedAt)}</Text>
+                  <Text style={styles.locationValue}>{sharing ? (place || "Waiting for a location") : "Not sharing"}</Text>
+                  {sharing ? <Text style={styles.locationUpdated}>{timeAgo(device.updatedAt)}</Text> : null}
                 </View>
                 <Pressable accessibilityRole="button" disabled={tracking.busy} onPress={sharing ? onPauseTracking : onEnableTracking} style={styles.trackingButton}>
                   <Text style={styles.trackingButtonText}>{tracking.busy ? "Wait…" : sharing ? "Pause" : "Enable"}</Text>
@@ -336,6 +324,11 @@ export function Dashboard({
             {members.length ? members.map((member, index) => <MemberCard key={member.id} member={member} index={index} />) : (
               <View style={styles.emptyCard}><Text style={styles.emptyIcon}>♡</Text><Text style={styles.emptyTitle}>Your crew starts here</Text><Text style={styles.emptyText}>Share the invite code below to bring someone in.</Text></View>
             )}
+            {members.some(({ status }) => status?.sharingEnabled && status.latitude != null) || place ? (
+              <Pressable accessibilityRole="link" onPress={() => void Linking.openURL("https://www.openstreetmap.org/copyright").catch(() => {})}>
+                <Text style={styles.mapAttribution}>© OpenStreetMap contributors</Text>
+              </Pressable>
+            ) : null}
 
             <View style={styles.inviteCard}>
               <View style={styles.inviteIcon}><Text style={styles.inviteGlyph}>✉</Text></View>
@@ -517,7 +510,7 @@ const styles = StyleSheet.create({
   detailDivider: { width: 1, backgroundColor: palette.line },
   detailLabel: { color: "#9AA79D", fontSize: 8, fontWeight: "800", letterSpacing: 1.1 },
   detailValue: { color: palette.ink, fontSize: 11, fontWeight: "700", marginTop: 4 },
-  mapLink: { color: palette.forest, fontSize: 10, fontWeight: "800", marginTop: 5 },
+  mapAttribution: { color: palette.muted, fontSize: 12, alignSelf: "flex-end", marginBottom: 10 },
   emptyCard: { backgroundColor: palette.paper, borderRadius: 15, borderColor: palette.line, borderWidth: 1, padding: 24, alignItems: "center" },
   emptyIcon: { color: palette.accent, fontSize: 26 },
   emptyTitle: { color: palette.ink, fontSize: 13, fontWeight: "800", marginTop: 5 },
@@ -584,7 +577,6 @@ const styles = StyleSheet.create({
   eventBody: { flex: 1 },
   eventActor: { color: palette.ink, fontSize: 11, fontWeight: "800" },
   eventText: { color: "#66756B", fontSize: 11, lineHeight: 16, marginTop: 2 },
-  eventCoordinates: { color: palette.forest, fontSize: 10, fontWeight: "700", marginTop: 4 },
   eventTime: { color: "#8E9A91", fontSize: 9, marginTop: 5 },
   messageRow: { flexDirection: "row", alignItems: "flex-end", marginVertical: 7, maxWidth: "89%" },
   messageRowSelf: { alignSelf: "flex-end", justifyContent: "flex-end" },
