@@ -2,6 +2,10 @@
   "name": "cuecircle",
   "compatibility_date": "2026-05-22",
   "main": "worker/index.js",
+  "build": {
+    "command": "npm run build:web",
+    "watch_dir": ["src", "public", "worker"]
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

@@ -30,13 +30,13 @@ In the Cloudflare dashboard, open **Workers & Pages → cuecircle → Settings �
 | Setting | Value |
 | --- | --- |
 | Git branch | `main` |
-| Build command | `npm run build:web` |
+| Build command | Leave blank |
 | Deploy command | `npx wrangler deploy` |
 | Root directory | Leave blank |
 
-The Worker serves the `dist` folder and forwards `/api/` requests to the existing family API. Subsequent pushes to `main` update the site if Workers Builds is connected to GitHub. The repository's `.node-version` sets Node.js 22 for the build. [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+Wrangler builds the web app and serves it from `dist`. The Worker forwards `/api/` requests to the existing family API. Subsequent pushes to `main` update the site if Workers Builds is connected to GitHub. The repository's `.node-version` sets Node.js 22 for the build. [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
 
-To deploy manually, run `npm ci`, `npm run build:web`, and `npx wrangler deploy` from this folder after signing in to the Cloudflare account that owns the `cuecircle` Worker. `hosted-server/` is a separate repository for the API and database.
+To deploy manually, run `npm ci` and `npx wrangler deploy` from this folder after signing in to the Cloudflare account that owns the `cuecircle` Worker. `hosted-server/` is a separate repository for the API and database.
 
 The browser app connects to the same family server as the installed app. Family members can use an existing invite code from that server. Location sharing starts after the user enables it and grants browser permission, and updates while the page is visible. The browser supports manual pickup cues and a local selfie preview. Automatic pickup cues and background location use the installed app. Safari lacks the battery API. Use a browser profile you control, or sign out when you finish using a shared device.
 
